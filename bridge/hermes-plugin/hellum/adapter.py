@@ -37,11 +37,12 @@ def bridge_running(config: Any = None) -> bool:
 
 def latest_job_session(job_id: str) -> Optional[str]:
     try:
-        from hermes_state import SessionDB
+        from persistence.conversation.sessions import SessionOrder, SessionQuery, SessionWindow
+        from persistence_assembly import open_persistence_reader, profile_scope
 
-        rows = SessionDB(read_only=True).list_sessions_rich(
-            source="cron", id_query=f"cron_{job_id}_", limit=1, order_by_last_active=True
-        )
+        query = SessionQuery(sources=("cron",), id_query=f"cron_{job_id}_", order=SessionOrder.LAST_ACTIVE)
+        with open_persistence_reader(profile_scope().profile_dir) as store:
+            rows = [entry.as_list_row() for entry in store.sessions.list_sessions(query, SessionWindow(limit=1))]
     except Exception:
         return None
     return rows[0]["id"] if rows else None
