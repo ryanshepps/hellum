@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.getcwd())
 
-from tools.transcription_tools import transcribe_audio  # noqa: E402
+from speech.transcription.transcriber import transcribe_audio  # noqa: E402
 from tools.tts_tool import text_to_speech_tool  # noqa: E402
 
 
