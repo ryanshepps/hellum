@@ -68,6 +68,8 @@ function fail(id: string, code: number, message: string, data: object = {}): voi
   write({ jsonrpc: "2.0", id, error: { code, message, data: { reason: message, ...data } } });
 }
 
+const SUBSCRIPTION_REQUIRED = { field: "subscription", detail: "resume required" };
+
 function text(params: Params, key: string): string {
   const value = params[key];
   return typeof value === "string" ? value : "";
@@ -92,6 +94,7 @@ function snapshot(sid: string, session: StoredSession): object {
     subscription_id: subscriptionId,
     revision: session.revision,
     execution_generation: session.generation,
+    queue_held: false,
     message_count: session.history.length,
     messages: [],
     running: running.has(sid),
@@ -249,7 +252,8 @@ function handle({ id, method, params }: Request): void {
     case "session.mutate":
       return session ? mutate(id, sid, session, params) : fail(id, 4001, "not_found");
     case "prompt.submit": {
-      if (!session || !subscriptions.has(sid)) return fail(id, 4001, "permission_denied");
+      if (!session) return fail(id, 4001, "permission_denied");
+      if (!subscriptions.has(sid)) return fail(id, 4001, "permission_denied", SUBSCRIPTION_REQUIRED);
       if (!text(params, "submission_id")) return fail(id, 4001, "invalid_params");
       const prompt = text(params, "text");
       if (prompt === "crash") process.exit(3);
@@ -261,6 +265,7 @@ function handle({ id, method, params }: Request): void {
     }
     case "image.attach_bytes":
       if (!session) return fail(id, 4001, "not_found");
+      if (!subscriptions.has(sid)) return fail(id, 4001, "permission_denied", SUBSCRIPTION_REQUIRED);
       pendingImages.set(sid, (pendingImages.get(sid) ?? 0) + 1);
       return ok(id, { attached: true, count: pendingImages.get(sid) });
     case "file.attach":
