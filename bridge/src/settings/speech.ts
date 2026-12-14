@@ -124,6 +124,7 @@ export const STT_PROVIDERS: readonly SttProvider[] = [
   { id: "mistral", displayName: "Mistral", subtitle: "Mistral's Voxtral transcription. Requires a Mistral API key.", keyEnv: "MISTRAL_API_KEY" },
   { id: "deepinfra", displayName: "DeepInfra", subtitle: "Open Whisper models hosted by DeepInfra. Requires a DeepInfra API key.", keyEnv: "DEEPINFRA_API_KEY" },
   { id: "xai", displayName: "xAI", subtitle: "Transcription from xAI. Requires an xAI API key.", keyEnv: "XAI_API_KEY" },
+  { id: "gemini", displayName: "Gemini", subtitle: "Google's Gemini Transcribe. Requires a Gemini API key.", keyEnv: "GEMINI_API_KEY" },
 ];
 
 export const SPEECH_KEY_ENV: Readonly<Record<string, string>> = Object.fromEntries(

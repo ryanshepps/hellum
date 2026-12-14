@@ -116,6 +116,7 @@ describe("speech", () => {
     expect(tts.providers.map((provider) => provider.id)).toContain("edge");
     expect(tts.providers.map((provider) => provider.id)).not.toContain("vellum");
     expect(stt.providers.map((provider) => provider.id)).toContain("groq");
+    expect(stt.providers.map((provider) => provider.id)).toContain("gemini");
   });
 
   test("the chosen providers and voice become Hermes' speech settings", async () => {
